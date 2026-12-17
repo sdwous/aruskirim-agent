@@ -210,7 +210,7 @@ const HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div><label>Preferred departure</label><select id="window"><option>today</option><option>tomorrow morning</option><option>this weekend</option></select></div></div>
 <label>Agent version</label><select id="mode"><option value="optimized">v2 optimized — summarized tools, dedupe, step budget</option><option value="naive">v1 naive — raw 7-day tool payloads, no dedupe (replay the bug)</option></select>
 <div><button class="ghost" onclick="preset('Surabaya','Makassar',0)">🐟 Surabaya → Makassar</button><button class="ghost" onclick="preset('Jakarta','Pontianak',1)">📱 Jakarta → Pontianak</button><button class="ghost" onclick="preset('Semarang','Banjarmasin',2)">👕 Semarang → Banjarmasin</button></div>
-<button id="go" onclick="run()">Ask the agent</button> <small id="status"></small></div>
+<button id="go" onclick="run()">Ask the agent</button> <small id="status">Loading JS…</small></div>
 <div class="card" id="out" hidden></div>
 <div class="card"><label>Follow-up (same Sentry conversation)</label><input id="q" placeholder="e.g. What if I delay until tomorrow?">
 <button class="ghost" onclick="follow()">Ask follow-up</button></div>
@@ -270,7 +270,7 @@ export default Sentry.withSentry(
         try { return json(await runAgent(env, input)); }
         catch (e) { Sentry.captureException(e); return json({ error: "Agent failed: " + String(e && e.message || e).slice(0, 300) }, 500); }
       }
-      return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return new Response(HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     },
   }
 );
