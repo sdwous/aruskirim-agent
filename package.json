@@ -1,0 +1,10 @@
+{
+  "name": "aruskirim-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Inter-island shipping decision agent traced with Sentry Agent Tracing",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "dependencies": { "@sentry/cloudflare": "^10.0.0" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
