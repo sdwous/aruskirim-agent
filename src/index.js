@@ -158,7 +158,7 @@ async function runAgent(env, input) {
         throw e;
       }
       if (resp.usage) { usage.input += resp.usage.prompt_tokens || 0; usage.output += resp.usage.completion_tokens || 0; }
-      const calls = normalizeToolCalls(resp);
+      const rawCalls = resp.tool_calls || resp.toolCalls || []; const decideCall = rawCalls.find((c) => { const n = (c.function && c.function.name) || c.name || ""; return !TOOL_FNS[n]; }); if (decideCall) { const a = (decideCall.function && (decideCall.function.arguments ?? decideCall.function.parameters)) ?? decideCall.arguments ?? decideCall.parameters ?? {}; finalText = typeof a === "string" ? a : JSON.stringify(a); break; } const calls = normalizeToolCalls(resp);
       if (!calls.length) {
         finalText = resp.response || "";
         if (step === 0 && !finalText.includes("decision")) {
