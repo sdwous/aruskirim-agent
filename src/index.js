@@ -111,7 +111,7 @@ const TOOL_FNS = { geocode_place: (a) => toolGeocode(a), get_weather: toolWeathe
 function systemPrompt(mode) {
   const schema = 'Final answer: ONLY a JSON object {"decision":"SHIP|SHIP_WITH_CARE|HOLD","confidence":0-100,"departure_window":"...","reasons":["..."],"packing":["..."],"risks":["..."],"customer_message":"short Indonesian message for the buyer"}. Cite concrete numbers from tool results. This is decision support, not an official maritime warning; tell the seller to confirm with BMKG and the carrier.';
   if (mode === "naive") return "You are ArusKirim, a helpful shipping assistant for Indonesian online sellers who send goods between islands by ferry, cargo ship, truck and courier. Consider weather, rain, wind, waves, earthquakes, tsunami potential, cargo fragility, perishability, packing, departure timing, customer communication and risk. Gather as much data as you possibly can before deciding. If you are unsure about anything, check again. Use the tools whenever they might help, in any order, as often as needed. Think carefully and be thorough. " + schema;
-  return "You are ArusKirim, a shipping-decision agent for Indonesian inter-island sellers. Plan: 1) geocode origin and destination, 2) get_weather for both, 3) get_marine for the destination (or midpoint), 4) get_recent_quakes near the route midpoint, 5) decide. Call each tool at most once per place; never repeat a call with the same arguments. You have at most 6 model steps. " + schema;
+  return "You are ArusKirim, a shipping-decision agent for Indonesian inter-island sellers. Plan: 1) geocode origin and destination, 2) get_weather for both, 3) get_marine for the destination (or midpoint), 4) get_recent_quakes near the route midpoint, 5) decide. Call each tool at most once per place; never repeat a call with the same arguments. You have at most 8 model steps. Do not invent a decide function; the final answer must be plain JSON text. " + schema;
 }
 
 function normalizeToolCalls(resp) {
@@ -125,7 +125,7 @@ function normalizeToolCalls(resp) {
 }
 function parseDecision(text) {
   const m = String(text || "").match(/\{[\s\S]*\}/);
-  if (m) { try { return JSON.parse(m[0]); } catch {} }
+  if (m) { try { const p = JSON.parse(m[0]); const d = p.decision ? p : (p.parameters && p.parameters.decision ? p.parameters : (p.arguments && p.arguments.decision ? p.arguments : null)); if (d) return { decision: d.decision, confidence: Number(d.confidence) || 50, departure_window: d.departure_window || "See reasoning", reasons: Array.isArray(d.reasons) ? d.reasons : [], packing: Array.isArray(d.packing) ? d.packing : [], risks: Array.isArray(d.risks) ? d.risks : [], customer_message: d.customer_message || "" }; } catch {} } const dm = String(text || "").match(/SHIP_WITH_CARE|SHIP|HOLD/); if (dm) return { decision: dm[0], confidence: 60, departure_window: "See reasoning", reasons: ["The model returned a non-JSON final answer; see tool evidence below."], packing: [], risks: [], customer_message: "" };
   return { decision: "SHIP_WITH_CARE", confidence: 50, departure_window: "See reasoning", reasons: [String(text || "No final answer.").slice(0, 600)], packing: [], risks: [], customer_message: "" };
 }
 
