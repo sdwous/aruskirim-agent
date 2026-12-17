@@ -146,7 +146,7 @@ async function runAgent(env, input) {
   const started = Date.now();
   const evidence = [], toolLog = [], cache = new Map();
   let usage = { input: 0, output: 0 }, steps = 0, repeats = 0, modelUsed = MODEL, finalText = "";
-  const maxSteps = mode === "naive" ? 10 : 8;
+  const maxSteps = mode === "naive" ? 10 : 10;
   return Sentry.startSpan({ op: "gen_ai.invoke_agent", name: "invoke_agent " + AGENT_NAME, attributes: { "gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": AGENT_NAME, "gen_ai.provider.name": "cloudflare.workers_ai", "gen_ai.request.model": MODEL, "aruskirim.mode": mode, "aruskirim.route": clean(input.origin) + "->" + clean(input.destination), "gen_ai.input.messages": JSON.stringify([{ role: "user", parts: [{ type: "text", content: task }] }]) } }, async (agentSpan) => {
     for (let step = 0; step < maxSteps; step++) {
       steps++;
@@ -178,7 +178,7 @@ async function runAgent(env, input) {
           try {
             const out = cached ? cache.get(key) : await TOOL_FNS[call.name](call.arguments, mode);
             if (!cached) cache.set(key, out);
-            const modelJson = JSON.stringify(cached ? { cached: true, note: "Same call already made; reuse the earlier result.", result: out.model } : out.model);
+            const modelJson = JSON.stringify(cached ? { cached: true, error: "duplicate_tool_call", note: "You already called this exact tool. Do not call it again. Move to the next planned tool or give the final JSON decision now." } : out.model);
             span.setAttribute("gen_ai.tool.call.result", modelJson.slice(0, 4000));
             span.setAttribute("aruskirim.tool_result_bytes", modelJson.length);
             return { out, modelJson };
