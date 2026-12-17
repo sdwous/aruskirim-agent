@@ -1,6 +1,7 @@
 name = "aruskirim-agent"
 main = "src/index.js"
 compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
 [ai]
@@ -11,6 +12,7 @@ ENVIRONMENT = "production"
 
 [observability]
 enabled = true
+
 
 
 
