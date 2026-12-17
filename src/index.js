@@ -146,7 +146,7 @@ async function runAgent(env, input) {
   const started = Date.now();
   const evidence = [], toolLog = [], cache = new Map();
   let usage = { input: 0, output: 0 }, steps = 0, repeats = 0, modelUsed = MODEL, finalText = "";
-  const maxSteps = mode === "naive" ? 10 : 6;
+  const maxSteps = mode === "naive" ? 10 : 8;
   return Sentry.startSpan({ op: "gen_ai.invoke_agent", name: "invoke_agent " + AGENT_NAME, attributes: { "gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": AGENT_NAME, "gen_ai.provider.name": "cloudflare.workers_ai", "gen_ai.request.model": MODEL, "aruskirim.mode": mode, "aruskirim.route": clean(input.origin) + "->" + clean(input.destination), "gen_ai.input.messages": JSON.stringify([{ role: "user", parts: [{ type: "text", content: task }] }]) } }, async (agentSpan) => {
     for (let step = 0; step < maxSteps; step++) {
       steps++;
