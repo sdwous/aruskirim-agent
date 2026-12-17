@@ -216,7 +216,7 @@ const HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <button class="ghost" onclick="follow()">Ask follow-up</button></div>
 <p><small>Decision support only — not an official maritime warning. Always confirm with BMKG and your carrier. Built on Cloudflare Workers AI + Sentry Agent Tracing. Free demo; please be gentle with the rate limit.</small></p></main>
 <script>
-let conversationId=null,lastSummary='',history=[];
+let conversationId=null,lastSummary='',chatHistory=[];
 function preset(o,d,c){document.getElementById('origin').value=o;document.getElementById('destination').value=d;document.getElementById('cargo').selectedIndex=c;}
 function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
 async function call(body){
@@ -226,12 +226,12 @@ async function call(body){
  var data=await r.json();if(!r.ok)throw new Error(data.error||r.status);render(data);}
  catch(e){st.textContent='Error: '+e.message;}
  document.getElementById('go').disabled=false;}
-function base(){return {origin:document.getElementById('origin').value,destination:document.getElementById('destination').value,cargo:document.getElementById('cargo').value,window:document.getElementById('window').value,mode:document.getElementById('mode').value,conversationId:conversationId,history:history};}
+function base(){return {origin:document.getElementById('origin').value,destination:document.getElementById('destination').value,cargo:document.getElementById('cargo').value,window:document.getElementById('window').value,mode:document.getElementById('mode').value,conversationId:conversationId,history:chatHistory};}
 function run(){call(base());}
 function follow(){var b=base();b.question=document.getElementById('q').value;b.previousSummary=lastSummary;call(b);}
 function render(d){conversationId=d.conversationId;var dec=d.decision||{};
  lastSummary=dec.decision+' ('+dec.confidence+'%) '+(dec.reasons||[]).join('; ');
- history.push({role:'user',content:'ship decision'},{role:'assistant',content:lastSummary});
+ chatHistory.push({role:'user',content:'ship decision'},{role:'assistant',content:lastSummary});
  var m=d.metrics||{};
  var html='<div class="decision '+esc(dec.decision)+'">'+esc(dec.decision)+' · '+esc(dec.confidence)+'%</div>'
  +'<p><b>Departure:</b> '+esc(dec.departure_window)+'</p>'
