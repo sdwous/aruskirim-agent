@@ -136,7 +136,7 @@ async function runAgent(env, input) {
   Sentry.setTag("agent.mode", mode);
   Sentry.setTag("agent.cargo", clean(input.cargo, 30) || "general");
   const task = input.question
-    ? "Follow-up question: " + clean(input.question, 300) + "\nRoute: " + clean(input.origin) + " -> " + clean(input.destination) + ", cargo: " + clean(input.cargo, 60) + ". Previous decision summary: " + clean(input.previousSummary, 500)
+    ? "Follow-up question: " + clean(input.question, 300) + "<br>Route: " + clean(input.origin) + " -> " + clean(input.destination) + ", cargo: " + clean(input.cargo, 60) + ". Previous decision summary: " + clean(input.previousSummary, 500)
     : "Should I ship today? Origin: " + clean(input.origin) + ". Destination: " + clean(input.destination) + ". Cargo: " + clean(input.cargo, 80) + ". Preferred departure: " + clean(input.window, 40) + ".";
   const messages = [{ role: "system", content: systemPrompt(mode) }];
   if (mode === "naive" && Array.isArray(input.history)) {
@@ -240,7 +240,7 @@ function render(d){conversationId=d.conversationId;var dec=d.decision||{};
  +'<p><b>Risks:</b> '+esc((dec.risks||[]).join('; '))+'</p>'
  +'<p><b>Message for your buyer:</b><br><i>'+esc(dec.customer_message)+'</i></p>'
  +'<h3>Tool evidence</h3><div class="ev">'+(d.evidence||[]).map(function(e){return '<div><b>'+esc(e.title)+'</b><br><small>'+esc(e.body)+'</small></div>';}).join('')+'</div>'
- +'<h3>Trace metrics ('+esc(d.mode)+')</h3><pre>model: '+esc(d.model)+'\nmodel steps: '+m.steps+' · tool calls: '+m.toolCalls+' · repeats: '+m.repeats+'\ntokens in/out: '+m.inputTokens+' / '+m.outputTokens+'\nlatency: '+m.latencyMs+' ms\nconversation: '+esc(d.conversationId)+'\ntools: '+(m.toolLog||[]).map(function(t){return t.name+' '+t.bytes+'B '+t.ms+'ms'+(t.cached?' (cached)':'');}).join(', ')+'</pre>';
+ +'<h3>Trace metrics ('+esc(d.mode)+')</h3><pre>model: '+esc(d.model)+'<br>model steps: '+m.steps+' · tool calls: '+m.toolCalls+' · repeats: '+m.repeats+'<br>tokens in/out: '+m.inputTokens+' / '+m.outputTokens+'<br>latency: '+m.latencyMs+' ms<br>conversation: '+esc(d.conversationId)+'<br>tools: '+(m.toolLog||[]).map(function(t){return t.name+' '+t.bytes+'B '+t.ms+'ms'+(t.cached?' (cached)':'');}).join(', ')+'</pre>';
  var out=document.getElementById('out');out.innerHTML=html;out.hidden=false;
  document.getElementById('status').textContent='Done in '+m.latencyMs+' ms.';}
 </script></body></html>`;
