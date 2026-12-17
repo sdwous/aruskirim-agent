@@ -216,7 +216,7 @@ const HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <button class="ghost" onclick="follow()">Ask follow-up</button></div>
 <p><small>Decision support only — not an official maritime warning. Always confirm with BMKG and your carrier. Built on Cloudflare Workers AI + Sentry Agent Tracing. Free demo; please be gentle with the rate limit.</small></p></main>
 <script>
-let conversationId=null,lastSummary='',chatHistory=[];
+let conversationId=null,lastSummary='',chatHistory=[];document.getElementById('status').textContent='Ready';window.onerror=function(m){document.getElementById('status').textContent='JS error: '+m;};
 function preset(o,d,c){document.getElementById('origin').value=o;document.getElementById('destination').value=d;document.getElementById('cargo').selectedIndex=c;}
 function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
 async function call(body){
